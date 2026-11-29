@@ -29,6 +29,8 @@ import {
   useAddSosCenterClick,
 } from "#hooks";
 
+import { HOSN_COUNTRY } from "../../hosnelhal/config";
+
 import "./page.scss";
 
 const globalCountry = {
@@ -100,6 +102,8 @@ export const Page = ({
 
     const subdomain = window.location.hostname.split(".")[0];
     const res = await countrySvc.getActiveCountriesWithLanguages();
+    // Hosn El Hal is a pseudo-country with its own site, not a selectable country
+    res.data = res.data.filter((x) => x.alpha2 !== HOSN_COUNTRY);
     let hasSetDefaultCountry = false;
     if (
       subdomain &&
