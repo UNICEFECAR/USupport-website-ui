@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import {
   Link,
   matchPath,
@@ -19,7 +19,13 @@ import {
 import { cmsSvc } from "@USupport-components-library/services";
 import { ThemeContext } from "@USupport-components-library/utils";
 
-import { HOSN_COUNTRY, HOSN_LANGUAGES, HOSN_RTL_LANGUAGES } from "../../config";
+import { FeedbackWidget } from "../../blocks/FeedbackWidget/FeedbackWidget";
+import {
+  HOSN_COUNTRY,
+  HOSN_FEEDBACK,
+  HOSN_LANGUAGES,
+  HOSN_RTL_LANGUAGES,
+} from "../../config";
 import { useHosnPath } from "../../hooks/useHosnPath";
 
 import logoHosnElHal from "../../assets/logo-hosnelhal.png";
@@ -82,6 +88,10 @@ export const HosnLayout = ({ children }) => {
   const toPath = useHosnPath();
 
   const dir = HOSN_RTL_LANGUAGES.includes(language) ? "rtl" : "ltr";
+
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const openFeedback = useCallback(() => setIsFeedbackOpen(true), []);
+  const closeFeedback = useCallback(() => setIsFeedbackOpen(false), []);
 
   useFavicon(favicon);
 
@@ -204,6 +214,15 @@ export const HosnLayout = ({ children }) => {
           }}
           copyright={t("footer_copyright")}
         />
+
+        {/* Kept clear of the cookie banner, which sits in the same corner */}
+        {HOSN_FEEDBACK.enabled && !cookieState.isBannerOpen && (
+          <FeedbackWidget
+            isOpen={isFeedbackOpen}
+            onOpen={openFeedback}
+            onClose={closeFeedback}
+          />
+        )}
 
         {cookieState.isBannerOpen && (
           <HHCookieBanner
